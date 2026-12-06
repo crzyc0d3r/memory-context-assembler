@@ -1,0 +1,9 @@
+# Core pipeline is standard-library only.
+pytest>=7.0
+
+# Optional: exact token counts with the o200k_base encoding (downloads the
+# encoding file on first use; the code falls back to an approximate counter).
+tiktoken>=0.7
+
+# Optional: expose the four memory tools over MCP (python mcp_server.py).
+# fastmcp>=2.0
