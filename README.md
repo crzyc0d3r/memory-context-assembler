@@ -1,4 +1,4 @@
-# memory-context-assembler
+# Memory context assembler
 
 A context assembler for agent memory: the step **after retrieval** that decides
 what actually enters the prompt, labels each piece with its status, fits
@@ -42,30 +42,7 @@ other 16 fit at full length.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph Store["MemoryStore (versioned rows)"]
-        G[guideline / persona / tool rows]
-        E[entity & workflow facts<br/>claim keys, versions]
-        K[knowledge-base chunks]
-        S[episode summaries]
-        C[conversation turns]
-    end
-    Q[question] --> R
-    Store --> R[retrieval.rerank<br/>lexical score → rerank ∈ 0..1]
-    R --> SEL[selection.select]
-    SEL -->|scope| X1[(dropped silently)]
-    SEL -->|lifecycle<br/>scope_precedence<br/>exact_text_duplicate| X2[(excluded + rule)]
-    SEL -->|annotate superseded sources| CAND[candidates + priority]
-    CAND --> ASM[assembly.assemble]
-    POL[policy BUDGET<br/>reserves · shares · overflow order] --> ASM
-    ASM -->|fixed slices| F[guidelines · persona · tools · question]
-    ASM -->|dynamic slices<br/>full → summary → pointer| D[durable_facts · evidence<br/>recalled_history · volatile_tail]
-    F & D --> REQ[request<br/>developer + user messages + tools]
-    ASM --> MAN[context_manifest<br/>memories · excluded · allocation · hashes]
-    MAN --> REP[manifest.replay<br/>rows_at SCN → rebuild → compare hash]
-    TOOLS[tools.MemoryManager<br/>search_memory · lookup_entity · expand · clarify] -->|tool_results slice<br/>LoopBudget| ASM
-```
+![Memory context assembler · Architecture and data flow](docs/architecture.svg)
 
 ### Budget arithmetic (default policy, `usable_context = 5000`)
 
@@ -111,7 +88,7 @@ chronologically, not by relevance.
 ## Run
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python -m pytest -q                       # 25 tests; approximate-token fixtures
 
 python examples/run_fact_check.py         # full prompt + manifest + replay
@@ -120,7 +97,7 @@ python examples/run_fact_check.py --budget 3300 --quiet   # tokenizer-dependent 
 python examples/run_tool_loop.py
 
 # optional MCP surface
-pip install fastmcp && python mcp_server.py
+python -m pip install fastmcp && python mcp_server.py
 ```
 
 The tests select the approximate tokenizer by default so their budgets and
