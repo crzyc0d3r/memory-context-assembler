@@ -53,8 +53,14 @@ other 16 fit at full length.
 | Remainder split by intent — fact-check: durable 40 % · evidence 25 % · history 10 % · tail 25 %; comparison: 15 / 60 / 5 / 20 | per-slice `base` |
 | Unused share passes forward in `overflow_order`: evidence → durable facts → volatile tail → recalled history | `carry_in` |
 
-Priority inside a slice = `0.60 × rerank + 0.25 × confidence + 0.15 × recency`
-(60-day exponential recency). Ties break on priority, `valid_from`, kind, id.
+Within each slice, priority combines rerank score $`r`$, confidence $`c`$ and
+recency $`t`$ (60-day exponential decay).
+
+```math
+\mathrm{priority}=0.60r+0.25c+0.15t
+```
+
+Ties break on priority, `valid_from`, kind, id.
 Scores order candidates; they are not probabilities that a claim is correct.
 
 ### Layout (most stable → most volatile)
@@ -72,7 +78,7 @@ chronologically, not by relevance.
 | `context_assembler/models.py` | `MemoryRow` (kind, id, version, validity window, soft delete, scope keys, confidence, claim key, meta), stable `ref()` and the short `memory_id()` shown to the model, canonical JSON + SHA-256 helpers. |
 | `context_assembler/policy.py` | `BUDGET` policy (reserves, weights, per-intent shares, overflow order), `SLICE_ORDER`, authority ranking for dedup, degradation `TIERS`, the developer "# Memory" instructions. |
 | `context_assembler/store.py` | `MemoryStore`: versioned rows, `correct()` (new version, old one closed), `delete()` (soft), `commit()` → SCN snapshots, `rows_at(scn)` flashback reads, claim/history lookups. |
-| `context_assembler/retrieval.py` | Dependency-free BM25 + logistic squash that sets `rerank ∈ [0,1]` on retrievable rows; `search()` for the tool. Swap for a real hybrid retriever + cross-encoder. |
+| `context_assembler/retrieval.py` | Dependency-free BM25 + logistic squash that sets $`\mathrm{rerank}\in[0,1]`$ on retrievable rows; `search()` for the tool. Swap for a real hybrid retriever + cross-encoder. |
 | `context_assembler/selection.py` | `select()`: scope filter, lifecycle exclusions (with reason), claim precedence, annotations for rows built from superseded facts, exact-text dedup keeping the most authoritative copy, priority scoring. |
 | `context_assembler/assembly.py` | `render()` (XML `<memory>` with status + annotations), `fit_slice()` greedy tiered fitting, `assemble()` budget arithmetic → request + manifest, `BudgetError`, `LoopBudget` for tool rounds. |
 | `context_assembler/manifest.py` | `save_manifest()`, `replay()` (dependency re-authorisation, rows at the recorded SCN, recorded tool-result restoration, hash comparison), `explain()` pretty-printer. |

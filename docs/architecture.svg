@@ -1,76 +1,187 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1219" height="1904" viewBox="0 0 1219 1904" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1358" viewBox="0 0 960 1358" role="img" aria-labelledby="title description">
   <title id="title">Memory context assembler · Architecture and data flow</title>
-  <desc id="description">question → retrieval.rerank lexical score → rerank ∈ 0..1. MemoryStore (versioned rows) → retrieval.rerank lexical score → rerank ∈ 0..1. retrieval.rerank lexical score → rerank ∈ 0..1 → selection.select. selection.select → dropped silently (scope). selection.select → excluded + rule (lifecycle scope_precedence exact_text_duplicate). selection.select → candidates + priority (annotate superseded sources). candidates + priority → assembly.assemble. policy BUDGET reserves · shares · overflow order → assembly.assemble. assembly.assemble → guidelines · persona · tools · question (fixed slices). assembly.assemble → durable_facts · evidence recalled_history · volatile_tail (dynamic slices full → summary → pointer). guidelines · persona · tools · question → request developer + user messages + tools. durable_facts · evidence recalled_history · volatile_tail → request developer + user messages + tools. assembly.assemble → context_manifest memories · excluded · allocation · hashes. context_manifest memories · excluded · allocation · hashes → manifest.replay rows_at SCN → rebuild → compare hash. tools.MemoryManager search_memory · lookup_entity · expand · clarify → assembly.assemble (tool_results slice LoopBudget).</desc>
-  <style>
-    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
-    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
-    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
-    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
-    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
-    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
-    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
-    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
-    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
-    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
-    @media(prefers-color-scheme:dark){
-      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
-      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
-    }
-  </style>
+  <desc id="description">The question and five types of versioned MemoryStore rows enter retrieval.rerank. Selection silently drops out-of-scope rows, records rule-based exclusions and prioritizes candidates. Historical sources point to current facts. assembly.assemble fits rows under the BUDGET policy and includes tool_results from tools.MemoryManager under LoopBudget. Fixed and dynamic slices form the request. The context_manifest records what was included, excluded and spent. manifest.replay reads the original snapshot, rebuilds the request and compares hashes.</desc>
   <defs>
-    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
-    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
-    <g id="i-join" class="glyph"><circle cx="10" cy="8" r="5"/><circle cx="24" cy="40" r="5"/><circle cx="38" cy="8" r="5"/><path d="M10 13c0 12 14 7 14 22m14-22c0 12-14 7-14 22"/></g>
-    <g id="i-list" class="glyph"><path d="m4 10 4 4 7-8m5 4h24M4 24l4 4 7-8m5 4h24M4 38l4 4 7-8m5 4h24"/></g>
-    <g id="i-loop" class="glyph"><path d="M5 20a19 19 0 0 1 35-7l2 4m0-12v12H30m13 11a19 19 0 0 1-35 7l-2-4m0 12V31h12"/></g>
-    <g id="i-rank" class="glyph"><path d="M6 9h36M6 24h26M6 39h15" stroke-width="6"/></g>
-    <g id="i-search" class="glyph"><circle cx="20" cy="20" r="15"/><path d="M31 31l13 13M13 21l4 4 10-11"/></g>
-    <g id="i-send" class="glyph"><path d="M3 20 44 5 30 44l-9-16ZM21 28 44 5M21 28l-4 12 9-5"/></g>
-    <g id="i-shield" class="glyph"><path d="M24 3 6 10v10q0 15 18 25 18-10 18-25V10zM15 23l6 6 12-13"/></g>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; text-anchor: middle; }
+      .heading { font-size: 29px; font-weight: 700; letter-spacing: -.6px; }
+      .label { font-size: 24px; font-weight: 650; letter-spacing: -.3px; }
+      .detail { font-size: 20px; font-weight: 400; fill: #c0cfe2; }
+      .route { font-size: 19px; font-weight: 600; }
+      .ink { fill: #f1f5fc; }
+      .teal { fill: #57e0cb; }
+      .blue { fill: #8eb5ff; }
+      .orange { fill: #ffad79; }
+      .reverse { fill: #10213a; }
+      .terminal { fill: #dae8fa; }
+      .line { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+      .feedback { fill: none; stroke: #ffad79; stroke-dasharray: 8 8; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+      .row { text-anchor: start; font-size: 20px; fill: #f1f5fc; font-weight: 600; }
+      .rowDetail { text-anchor: start; font-size: 19px; fill: #c0cfe2; font-weight: 400; }
+      .cap { font-size: 23px; font-weight: 700; letter-spacing: -.3px; }
+      .wire { stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    </style>
   </defs>
-  <rect x="1" y="1" width="1217" height="1902" rx="22" class="page"/>
-  <g transform="translate(26 26)">
-    <rect class="panel" x="8" y="8" width="569" height="534.5" rx="17"/>
-    <g class="gray"><path d="M689.4,388.45 C694.99,399.83 701.42,412.95 707.74,425.83" class="edge-bg"/><path d="M689.4,388.45 C694.99,399.83 701.42,412.95 707.74,425.83" class="edge"/><polygon class="arrow" points="710.95,424.19 712.25,435.03 704.48,427.37"/></g>
-    <g class="gray"><path d="M577,437.49 C579,438 581,438.51 583,439.01 583.15,439.05 583.29,439.09 583.44,439.12" class="edge-bg"/><path d="M577,437.49 C579,438 581,438.51 583,439.01 583.15,439.05 583.29,439.09 583.44,439.12" class="edge"/><polygon class="arrow" points="584.25,435.61 593.3,441.71 582.42,442.58"/></g>
-    <g class="gray"><path d="M738,538.46 C738,548.97 738,560.06 738,570.51" class="edge-bg"/><path d="M738,538.46 C738,548.97 738,560.06 738,570.51" class="edge"/><polygon class="arrow" points="741.61,570.5 738,580.8 734.4,570.5"/></g>
-    <g class="gray"><path d="M669.99,653.46 C660.22,660.07 650.84,667.61 643,676.01 619.16,701.55 601.8,737.03 590.59,765.35" class="edge-bg"/><path d="M669.99,653.46 C660.22,660.07 650.84,667.61 643,676.01 619.16,701.55 601.8,737.03 590.59,765.35" class="edge"/><polygon class="arrow" points="593.98,766.56 586.97,774.92 587.24,764.01"/></g>
-    <g class="gray"><path d="M792.87,653.45 C846.68,686.25 928.8,736.31 986.35,771.38" class="edge-bg"/><path d="M792.87,653.45 C846.68,686.25 928.8,736.31 986.35,771.38" class="edge"/><polygon class="arrow" points="987.95,768.14 994.87,776.58 984.2,774.3"/></g>
-    <g class="gray"><path d="M735.2,653.47 C730.75,698.42 720.18,780.37 698,847.01 692.58,863.29 685.52,880.66 678.8,896.06" class="edge-bg"/><path d="M735.2,653.47 C730.75,698.42 720.18,780.37 698,847.01 692.58,863.29 685.52,880.66 678.8,896.06" class="edge"/><polygon class="arrow" points="682.12,897.48 674.63,905.42 675.53,894.54"/></g>
-    <g class="gray"><path d="M740.73,977.9 C767.79,992.86 795.13,1013.28 812,1040.01 852.92,1104.86 852.03,1197.31 846.69,1252.72" class="edge-bg"/><path d="M740.73,977.9 C767.79,992.86 795.13,1013.28 812,1040.01 852.92,1104.86 852.03,1197.31 846.69,1252.72" class="edge"/><polygon class="arrow" points="850.3,1252.87 845.61,1262.72 843.13,1252.09"/></g>
-    <g class="gray"><path d="M1023.83,993.19 C982.43,1062.29 907.2,1187.85 867.01,1254.92" class="edge-bg"/><path d="M1023.83,993.19 C982.43,1062.29 907.2,1187.85 867.01,1254.92" class="edge"/><polygon class="arrow" points="870.34,1256.38 861.95,1263.36 864.15,1252.68"/></g>
-    <g class="gray"><path d="M840,1335.34 C840,1368.46 840,1419.69 840,1458.03" class="edge-bg"/><path d="M840,1335.34 C840,1368.46 840,1419.69 840,1458.03" class="edge"/><polygon class="arrow" points="843.61,1457.8 840,1468.1 836.4,1457.8"/></g>
-    <g class="gray"><path d="M719.19,1330.09 C699.82,1337.45 680.69,1346.62 664,1358 629.25,1381.69 599.28,1418.03 577.62,1449.18" class="edge-bg"/><path d="M719.19,1330.09 C699.82,1337.45 680.69,1346.62 664,1358 629.25,1381.69 599.28,1418.03 577.62,1449.18" class="edge"/><polygon class="arrow" points="580.7,1451.06 571.94,1457.57 574.73,1447.02"/></g>
-    <g class="gray"><path d="M767.42,1548.96 C737.22,1564.55 701.52,1582.97 668.38,1600.08" class="edge-bg"/><path d="M767.42,1548.96 C737.22,1564.55 701.52,1582.97 668.38,1600.08" class="edge"/><polygon class="arrow" points="670.13,1603.23 659.32,1604.75 666.82,1596.83"/></g>
-    <g class="gray"><path d="M547.77,1560.25 C549.22,1570.69 550.77,1581.86 552.28,1592.74" class="edge-bg"/><path d="M547.77,1560.25 C549.22,1570.69 550.77,1581.86 552.28,1592.74" class="edge"/><polygon class="arrow" points="555.85,1592.2 553.69,1602.9 548.71,1593.19"/></g>
-    <g class="gray"><path d="M934.65,1335.41 C944.19,1341.75 952.94,1349.22 960,1358 1016.6,1428.43 1025.6,1480.32 983,1560 975.3,1574.4 964.37,1587 951.93,1597.92" class="edge-bg"/><path d="M934.65,1335.41 C944.19,1341.75 952.94,1349.22 960,1358 1016.6,1428.43 1025.6,1480.32 983,1560 975.3,1574.4 964.37,1587 951.93,1597.92" class="edge"/><polygon class="arrow" points="954.48,1600.5 944.22,1604.21 949.92,1594.91"/></g>
-    <g class="gray"><path d="M840,1706.25 C840,1716.69 840,1727.86 840,1738.74" class="edge-bg"/><path d="M840,1706.25 C840,1716.69 840,1727.86 840,1738.74" class="edge"/><polygon class="arrow" points="843.61,1738.56 840,1748.86 836.4,1738.56"/></g>
-    <g class="gray"><path d="M644.84,1162.21 C642.72,1189.72 645.53,1221.18 663,1244 674.43,1258.93 689.84,1269.97 706.83,1278.11" class="edge-bg"/><path d="M644.84,1162.21 C642.72,1189.72 645.53,1221.18 663,1244 674.43,1258.93 689.84,1269.97 706.83,1278.11" class="edge"/><polygon class="arrow" points="707.79,1274.6 715.83,1281.98 704.94,1281.22"/></g>
-    <rect fill="var(--cluster)" x="149.5" y="12" width="286" height="34" rx="8"/><text x="292.5" y="34.6" class="head">MemoryStore (versioned rows)</text>
-    <g class="blue"><rect class="node" x="28" y="193" width="258" height="76" rx="14"/><circle class="well" cx="59" cy="231" r="20"/><use xlink:href="#i-doc" transform="translate(45.8,217.8) scale(.55)"/><text x="178" y="225.5" class="main">guideline / persona /</text><text x="178" y="248.5" class="main">tool rows</text></g>
-    <g class="blue"><rect class="node" x="280.5" y="70" width="277" height="76" rx="14"/><circle class="well" cx="311.5" cy="108" r="20"/><use xlink:href="#i-doc" transform="translate(298.3,94.8) scale(.55)"/><text x="440" y="102.5" class="main">entity &amp; workflow facts</text><text x="440" y="125.5" class="sub">claim keys, versions</text></g>
-    <g class="blue"><rect class="node" x="47" y="316" width="220" height="76" rx="14"/><circle class="well" cx="78" cy="354" r="20"/><use xlink:href="#i-doc" transform="translate(64.8,340.8) scale(.55)"/><text x="178" y="348.5" class="main">knowledge-base</text><text x="178" y="371.5" class="main">chunks</text></g>
-    <g class="blue"><rect class="node" x="313" y="197" width="244" height="68" rx="14"/><circle class="well" cx="344" cy="231" r="20"/><use xlink:href="#i-doc" transform="translate(330.8,217.8) scale(.55)"/><text x="456" y="237" class="main">episode summaries</text></g>
-    <g class="blue"><rect class="node" x="38" y="454.5" width="238" height="68" rx="14"/><circle class="well" cx="69" cy="488.5" r="20"/><use xlink:href="#i-doc" transform="translate(55.8,475.3) scale(.55)"/><text x="178" y="494.5" class="main">conversation turns</text></g>
-    <g class="blue"><rect class="node" x="597" y="320" width="152" height="68" rx="14"/><circle class="well" cx="628" cy="354" r="20"/><use xlink:href="#i-doc" transform="translate(614.8,340.8) scale(.55)"/><text x="694" y="360" class="main">question</text></g>
-    <g class="blue"><rect class="node" x="597.5" y="439" width="281" height="99" rx="14"/><circle class="well" cx="628.5" cy="488.5" r="20"/><use xlink:href="#i-search" transform="translate(615.3,475.3) scale(.55)"/><text x="759" y="471.5" class="main">retrieval.rerank</text><text x="759" y="494.5" class="sub">lexical score → rerank ∈</text><text x="759" y="517.5" class="sub">0..1</text></g>
-    <g class="green"><rect class="node" x="634" y="585" width="208" height="68" rx="14"/><circle class="well" cx="665" cy="619" r="20"/><use xlink:href="#i-rank" transform="translate(651.8,605.8) scale(.55)"/><text x="759" y="625" class="main">selection.select</text></g>
-    <g class="green"><rect class="node" x="466" y="779" width="218" height="68" rx="14"/><circle class="well" cx="497" cy="813" r="20"/><use xlink:href="#i-db" transform="translate(483.8,799.8) scale(.55)"/><text x="596" y="819" class="main">dropped silently</text></g>
-    <g class="green"><rect class="node" x="947.5" y="779" width="211" height="68" rx="14"/><circle class="well" cx="978.5" cy="813" r="20"/><use xlink:href="#i-db" transform="translate(965.3,799.8) scale(.55)"/><text x="1074" y="819" class="main">excluded + rule</text></g>
-    <g class="green"><rect class="node" x="528.5" y="909.51" width="257" height="68" rx="14"/><circle class="well" cx="559.5" cy="943.51" r="20"/><use xlink:href="#i-rank" transform="translate(546.3,930.31) scale(.55)"/><text x="678" y="949.51" class="main">candidates + priority</text></g>
-    <g class="green"><rect class="node" x="719.5" y="1267" width="241" height="68" rx="14"/><circle class="well" cx="750.5" cy="1301" r="20"/><use xlink:href="#i-join" transform="translate(737.3,1287.8) scale(.55)"/><text x="861" y="1307" class="main">assembly.assemble</text></g>
-    <g class="violet"><rect class="node" x="939.5" y="894.01" width="227" height="99" rx="14"/><circle class="well" cx="970.5" cy="943.51" r="20"/><use xlink:href="#i-shield" transform="translate(957.3,930.31) scale(.55)"/><text x="1074" y="926.51" class="main">policy BUDGET</text><text x="1074" y="949.51" class="sub">reserves · shares ·</text><text x="1074" y="972.51" class="sub">overflow order</text></g>
-    <g class="blue"><rect class="node" x="710" y="1472.5" width="260" height="76" rx="14"/><circle class="well" cx="741" cy="1510.5" r="20"/><use xlink:href="#i-list" transform="translate(727.8,1497.3) scale(.55)"/><text x="861" y="1505" class="main">guidelines · persona ·</text><text x="861" y="1528" class="main">tools · question</text></g>
-    <g class="green"><rect class="node" x="399.5" y="1461" width="283" height="99" rx="14"/><circle class="well" cx="430.5" cy="1510.5" r="20"/><use xlink:href="#i-db" transform="translate(417.3,1497.3) scale(.55)"/><text x="562" y="1493.5" class="main">durable_facts · evidence</text><text x="562" y="1516.5" class="sub">recalled_history ·</text><text x="562" y="1539.5" class="sub">volatile_tail</text></g>
-    <g class="blue"><rect class="node" x="447.5" y="1607" width="227" height="99" rx="14"/><circle class="well" cx="478.5" cy="1656.5" r="20"/><use xlink:href="#i-send" transform="translate(465.3,1643.3) scale(.55)"/><text x="582" y="1639.5" class="main">request</text><text x="582" y="1662.5" class="sub">developer + user</text><text x="582" y="1685.5" class="sub">messages + tools</text></g>
-    <g class="green"><rect class="node" x="707" y="1607" width="266" height="99" rx="14"/><circle class="well" cx="738" cy="1656.5" r="20"/><use xlink:href="#i-db" transform="translate(724.8,1643.3) scale(.55)"/><text x="861" y="1639.5" class="main">context_manifest</text><text x="861" y="1662.5" class="sub">memories · excluded ·</text><text x="861" y="1685.5" class="sub">allocation · hashes</text></g>
-    <g class="violet"><rect class="node" x="703.5" y="1753" width="273" height="99" rx="14"/><circle class="well" cx="734.5" cy="1802.5" r="20"/><use xlink:href="#i-loop" transform="translate(721.3,1789.3) scale(.55)"/><text x="861" y="1785.5" class="main">manifest.replay</text><text x="861" y="1808.5" class="sub">rows_at SCN → rebuild</text><text x="861" y="1831.5" class="sub">→ compare hash</text></g>
-    <g class="blue"><rect class="node" x="515" y="1040" width="284" height="122" rx="14"/><circle class="well" cx="546" cy="1101" r="20"/><use xlink:href="#i-search" transform="translate(532.8,1087.8) scale(.55)"/><text x="678" y="1072.5" class="main">tools.MemoryManager</text><text x="678" y="1095.5" class="sub">search_memory ·</text><text x="678" y="1118.5" class="sub">lookup_entity · expand ·</text><text x="678" y="1141.5" class="sub">clarify</text></g>
-    <g class="gray"><rect class="pill" x="647" y="701" width="67" height="30" rx="10"/><text x="680.5" y="721.6" class="badge">scope</text></g>
-    <g class="gray"><rect class="pill" x="963.9" y="680" width="178" height="72" rx="10"/><text x="1052.9" y="700.6" class="badge">lifecycle</text><text x="1052.9" y="721.6" class="badge">scope_precedence</text><text x="1052.9" y="742.6" class="badge">exact_text_duplicate</text></g>
-    <g class="gray"><rect class="pill" x="720.1" y="787.5" width="174" height="51" rx="10"/><text x="807.1" y="808.1" class="badge">annotate</text><text x="807.1" y="829.1" class="badge">superseded sources</text></g>
-    <g class="gray"><rect class="pill" x="844" y="1383" width="106" height="30" rx="10"/><text x="897" y="1403.6" class="badge">fixed slices</text></g>
-    <g class="gray"><rect class="pill" x="668" y="1362" width="162" height="72" rx="10"/><text x="749" y="1382.6" class="badge">dynamic slices</text><text x="749" y="1403.6" class="badge">full → summary →</text><text x="749" y="1424.6" class="badge">pointer</text></g>
-    <g class="gray"><rect class="pill" x="667" y="1189" width="149" height="51" rx="10"/><text x="741.5" y="1209.6" class="badge">tool_results slice</text><text x="741.5" y="1230.6" class="badge">LoopBudget</text></g>
+  <rect x="1" y="1" width="958" height="1356" rx="24" fill="#101b2a" stroke="#304157" stroke-width="2"/>
+
+  <!-- Five kinds of rows from one versioned store. -->
+  <g transform="translate(125 28)" fill="#103633" stroke="#57e0cb" stroke-width="2.4">
+    <path d="M0 6v21a17 6 0 0 0 34 0V6Z"/>
+    <ellipse cx="17" cy="6" rx="17" ry="6"/>
+    <path d="M0 16a17 6 0 0 0 34 0" fill="none"/>
+  </g>
+  <text class="heading teal" x="272" y="55">MemoryStore</text>
+  <text class="detail" x="252" y="83">Versioned rows</text>
+  <rect x="38" y="100" width="432" height="250" rx="19" fill="#103633" stroke="#347d74" stroke-width="1.6"/>
+  <path stroke="#295a58" stroke-width="1.6" d="M58 148h392M58 212h392M58 258h392M58 304h392"/>
+  <g class="wire" stroke="#57e0cb" stroke-width="2.5">
+    <path d="M61 114h23m-23 10h23m-23 10h23"/>
+    <g fill="#103633"><circle cx="69" cy="114" r="3"/><circle cx="78" cy="124" r="3"/><circle cx="66" cy="134" r="3"/></g>
+    <path d="M72 170l-10 18h20Z"/>
+    <g fill="#103633"><circle cx="72" cy="170" r="4"/><circle cx="62" cy="188" r="4"/><circle cx="82" cy="188" r="4"/></g>
+    <rect x="65" y="222" width="19" height="21" rx="3"/>
+    <path d="M69 229h11m-11 6h7m-16-9v20q0 2 2 2h17"/>
+    <path d="M60 273l12-6 12 6-12 6Zm0 7 12 6 12-6m-24 7 12 6 12-6"/>
+    <path d="M59 319q0-3 3-3h20q3 0 3 3v11q0 3-3 3H71l-7 5v-5h-2q-3 0-3-3Z"/>
+    <path d="M65 324h14"/>
+  </g>
+  <text class="row" x="104" y="131">Guidelines, persona and tool rows</text>
+  <text class="row" x="104" y="176">Entity and workflow facts</text>
+  <text class="rowDetail" x="104" y="199">Claim keys and versions</text>
+  <text class="row" x="104" y="242">Knowledge-base chunks</text>
+  <text class="row" x="104" y="288">Episode summaries</text>
+  <text class="row" x="104" y="334">Conversation turns</text>
+
+  <!-- Both inputs meet at lexical retrieval. -->
+  <rect class="terminal" x="601" y="24" width="230" height="60" rx="30"/>
+  <path d="M633 49q0-9 10-9t10 8q0 5-6 8-4 2-4 5" class="wire" stroke="#285bc2" stroke-width="4.5"/>
+  <circle cx="643" cy="68" r="2.6" fill="#285bc2"/>
+  <text class="label reverse" x="738" y="62">Question</text>
+  <path d="M716 84v32" class="wire" stroke="#8eb5ff" stroke-width="3"/>
+  <path class="blue" d="M709 112h14l-7 12Z"/>
+  <path class="wire" stroke="#57e0cb" stroke-width="3" d="M470 184h71"/>
+  <path class="teal" d="M538 177v14l12-7Z"/>
+  <g class="wire" transform="translate(563 139)">
+    <g stroke="#263b57" stroke-width="10">
+      <path d="M102 4h191M102 30h191M102 56h191M102 82h191"/>
+    </g>
+    <path d="M102 4h166M102 30h122M102 56h78M102 82h30" stroke="#8eb5ff" stroke-width="10"/>
+    <circle cx="36" cy="34" r="32" fill="#192e50" stroke="#8eb5ff" stroke-width="4"/>
+    <path d="M59 57l23 23" stroke="#8eb5ff" stroke-width="8"/>
+    <path stroke="#57e0cb" stroke-width="4" d="M21 24h30m-30 10h20m-20 10h24"/>
+  </g>
+  <text class="heading blue" x="716" y="264">retrieval.rerank</text>
+  <text class="detail" x="716" y="294">Map each lexical BM25 score</text>
+  <text class="detail" x="716" y="319">to a rerank value in [0, 1].</text>
+  <path class="wire" d="M716 334v9q0 18-18 18H500q-20 0-20 20v4" stroke="#8eb5ff" stroke-width="3"/>
+  <path class="blue" d="M473 380h14l-7 12Z"/>
+
+  <!-- Scope filtering and recorded exclusions are distinct. -->
+  <rect x="304" y="396" width="352" height="67" rx="17" fill="#203249" stroke="#849db9" stroke-width="2"/>
+  <path d="M354 416h32l-12 15v11l-8 4v-15Z" fill="#143b3f" stroke="#57e0cb" stroke-width="2.6" stroke-linejoin="round"/>
+  <text class="label ink" x="514" y="438">selection.select</text>
+  <g class="wire" stroke-width="3">
+    <path d="M364 464v6q0 16-16 16H185q-18 0-18 18v6" stroke="#849db9"/>
+    <path d="M480 464v46" stroke="#57e0cb"/>
+    <path d="M596 464v6q0 16 16 16h163q18 0 18 18v6" stroke="#ffad79"/>
+  </g>
+  <path fill="#849db9" d="M160 506h14l-7 12Z"/>
+  <path class="teal" d="M473 506h14l-7 12Z"/>
+  <path class="orange" d="M786 506h14l-7 12Z"/>
+  <text class="label ink" x="167" y="550">Out of scope</text>
+  <text class="detail" x="167" y="583">Drop the row silently.</text>
+  <text class="detail" x="167" y="609">No manifest entry.</text>
+  <g class="wire" transform="translate(167 645)" stroke="#849db9" stroke-width="2.5">
+    <path d="M-39 0Q0-36 39 0Q0 36-39 0Z"/>
+    <circle r="10"/>
+    <path d="M-23 21l46-42" stroke="#101b2a" stroke-width="8"/>
+    <path d="M-23 21l46-42" stroke="#c0cfe2" stroke-width="3"/>
+  </g>
+  <text class="label teal" x="480" y="550">Ranked candidates</text>
+  <text class="detail" x="480" y="583">Score by priority. Annotate</text>
+  <text class="detail" x="480" y="609">history with the current fact.</text>
+  <rect x="353" y="631" width="92" height="47" rx="10" fill="#203249" stroke="#849db9" stroke-width="1.6"/>
+  <text class="label ink" x="399" y="662">0.92</text>
+  <path class="wire" d="M456 654h37" stroke="#57e0cb" stroke-width="3"/>
+  <path class="teal" d="M491 647v14l12-7Z"/>
+  <rect x="515" y="631" width="92" height="47" rx="10" fill="#103633" stroke="#347d74" stroke-width="1.6"/>
+  <text class="label teal" x="561" y="662">0.78</text>
+  <text class="route" fill="#c0cfe2" x="399" y="704">Historical</text>
+  <text class="route teal" x="561" y="704">Current</text>
+  <text class="label orange" x="793" y="550">Excluded by rule</text>
+  <text class="detail" x="793" y="583">Record the reason</text>
+  <text class="route orange" x="793" y="613">lifecycle</text>
+  <text class="route orange" x="793" y="639">scope_precedence</text>
+  <text class="route orange" x="793" y="665">exact_text_duplicate</text>
+
+  <!-- The side inputs feed assembly. Exclusion reasons travel to the manifest. -->
+  <path class="feedback" d="M906 576h8q19 0 19 19v474q0 18-18 18h-3"/>
+  <path class="orange" d="M915 1080v14l-12-7Z"/>
+  <text class="cap blue" x="167" y="735">policy.BUDGET</text>
+  <text class="detail" x="167" y="766">Set reserves, shares</text>
+  <text class="detail" x="167" y="792">and overflow order.</text>
+  <g transform="translate(64 813)">
+    <rect width="206" height="16" rx="8" fill="#203249"/>
+    <rect width="78" height="16" rx="8" fill="#8eb5ff"/>
+    <rect x="82" width="48" height="16" rx="8" fill="#57e0cb"/>
+    <rect x="134" width="20" height="16" rx="8" fill="#c1d4ea"/>
+    <rect x="158" width="48" height="16" rx="8" fill="#ffad79"/>
+  </g>
+  <path class="wire" d="M167 838v5q0 19 19 19h89" stroke="#8eb5ff" stroke-width="3"/>
+  <path class="blue" d="M273 855v14l12-7Z"/>
+
+  <path class="wire" d="M480 719v77" stroke="#57e0cb" stroke-width="3"/>
+  <path class="teal" d="M473 793h14l-7 12Z"/>
+  <text class="cap blue" x="790" y="735">tools.MemoryManager</text>
+  <text class="detail" x="790" y="766">search_memory</text>
+  <text class="detail" x="790" y="792">lookup_entity</text>
+  <text class="detail" x="790" y="818">expand · clarify</text>
+  <path class="wire" d="M790 831v12q0 19-19 19H685" stroke="#8eb5ff" stroke-width="3"/>
+  <path class="blue" d="M688 855v14l-12-7Z"/>
+  <text class="route blue" x="791" y="891">tool_results</text>
+  <text class="detail" x="791" y="916">within LoopBudget</text>
+
+  <rect x="289" y="810" width="382" height="105" rx="16" fill="#203249" stroke="#849db9" stroke-width="2"/>
+  <text class="label ink" x="480" y="844">assembly.assemble</text>
+  <text class="detail" x="480" y="874">Fit the slices to the token budget.</text>
+  <text class="route teal" x="480" y="900">Full → summary → pointer</text>
+  <path class="wire" stroke="#57e0cb" stroke-width="3" d="M424 916v5q0 16-16 16H277q-18 0-18 18v4"/>
+  <path class="teal" d="M252 955h14l-7 12Z"/>
+  <path class="wire" stroke="#8eb5ff" stroke-width="3" d="M536 916v5q0 16 16 16h131q18 0 18 18v4"/>
+  <path class="blue" d="M694 955h14l-7 12Z"/>
+
+  <!-- Assembly produces the request and a separate record for replay. -->
+  <rect x="38" y="972" width="442" height="218" rx="16" fill="#103633" stroke="#347d74" stroke-width="1.6"/>
+  <text class="label teal" x="259" y="1009">Fixed slices</text>
+  <text class="detail" x="259" y="1039">Guidelines · persona · tools · question</text>
+  <path d="M63 1061h392" stroke="#347d74" stroke-width="1.5"/>
+  <text class="label teal" x="259" y="1098">Dynamic slices</text>
+  <text class="detail" x="259" y="1130">durable_facts · evidence</text>
+  <text class="detail" x="259" y="1158">recalled_history · volatile_tail</text>
+  <path class="wire" stroke="#57e0cb" stroke-width="3" d="M259 1191v28"/>
+  <path class="teal" d="M252 1215h14l-7 12Z"/>
+  <rect x="108" y="1232" width="302" height="58" rx="29" class="terminal"/>
+  <path d="M163 1258l32-11-10 30-6-12-16-7Zm16 7 16-18" fill="none" stroke="#10213a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/>
+  <text class="label reverse" x="281" y="1269">Request</text>
+  <text class="detail" x="259" y="1323">Developer and user messages plus tools</text>
+
+  <rect x="506" y="972" width="390" height="153" rx="16" fill="#192e50" stroke="#466a9d" stroke-width="1.6"/>
+  <g class="wire" stroke="#8eb5ff" stroke-width="2.5" transform="translate(546 992)">
+    <rect width="32" height="37" rx="4"/>
+    <path d="M7 11l3 3 5-6m4 3h6M7 24l3 3 5-6m4 3h6"/>
+  </g>
+  <text class="label blue" x="726" y="1019">context_manifest</text>
+  <text class="detail" x="701" y="1063">Record memories, exclusions,</text>
+  <text class="detail" x="701" y="1091">token allocation and hashes.</text>
+  <path class="wire" stroke="#8eb5ff" stroke-width="3" d="M701 1126v39"/>
+  <path class="blue" d="M694 1161h14l-7 12Z"/>
+  <text class="heading blue" x="701" y="1209">manifest.replay</text>
+  <text class="detail" x="701" y="1241">Use rows_at(SCN) to read the snapshot.</text>
+  <text class="detail" x="701" y="1268">Rebuild the request and compare hashes.</text>
+  <g class="wire" stroke-width="3" stroke-linecap="round" transform="translate(701 1310)">
+    <path stroke="#57e0cb" d="M-131-8h17m8 0h28m8 0h10m8 0h17M-131 8h17m8 0h28m8 0h10m8 0h17"/>
+    <path stroke="#8eb5ff" d="M35-8h17m8 0h28m8 0h10m8 0h17M35 8h17m8 0h28m8 0h10m8 0h17"/>
+    <circle r="17" stroke="#c1d4ea"/>
+    <path d="M-7 0l5 5L8-6" stroke="#c1d4ea"/>
   </g>
 </svg>
